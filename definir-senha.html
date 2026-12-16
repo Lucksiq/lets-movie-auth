@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Definir senha — Let's Movie</title>
+<style>body{background:#0b0b0f;color:#f5eeda;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}main{max-width:420px;width:100%;background:#15151d;border:1px solid #c9a22755;border-radius:18px;padding:28px}h1{color:#e8c766;margin-top:0}label{display:block;margin:16px 0 6px}input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#0b0b0f;color:#fff}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:#c9a227;color:#111;font-weight:700;font-size:16px}#msg{margin-top:16px;line-height:1.5}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main><h1>Let's Movie</h1><p>Defina a senha da sua conta.</p>
+<form id="f"><label>Nova senha<input id="p1" type="password" required minlength="8" autocomplete="new-password"></label>
+<label>Confirmar senha<input id="p2" type="password" required minlength="8" autocomplete="new-password"></label>
+<button>Salvar senha</button></form><p id="msg"></p></main>
+<script>
+const msg=document.getElementById('msg');
+const params=new URLSearchParams(location.hash.slice(1));
+const access_token=params.get('access_token'),refresh_token=params.get('refresh_token');
+history.replaceState(null,'',location.pathname);
+const sb=supabase.createClient('https://vkmvxdyuhpnwfuoutwji.supabase.co','sb_publishable_vsnuOirdkOpWvbcSAoQKOw_KShhVFlr');
+if(!access_token||!refresh_token){msg.textContent='Este link não trouxe o convite. Peça um novo convite e abra o link mais recente.';document.getElementById('f').style.display='none';}
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+const p1=document.getElementById('p1').value,p2=document.getElementById('p2').value;
+if(p1!==p2){msg.textContent='As senhas não conferem.';return;}
+msg.textContent='Salvando...';
+const s=await sb.auth.setSession({access_token,refresh_token});
+if(s.error){msg.textContent='Não consegui validar o convite: '+s.error.message;return;}
+const u=await sb.auth.updateUser({password:p1});
+msg.textContent=u.error?('Não consegui salvar: '+u.error.message):'Senha definida! Sua conta do Let\u2019s Movie está pronta. Pode fechar esta página.';
+if(!u.error)document.getElementById('f').style.display='none';});
+</script></body></html>
